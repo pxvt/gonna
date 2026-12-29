@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidenceRecord",
+  "type": "object",
+  "required": ["evidence_id","timestamp","host_id","subject","device","resource","action","decision","policy_version","request_hash","prev_hash","hash","signature"],
+  "properties": {
+    "evidence_id": {"type": "string", "format": "uuid"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "host_id": {"type": "string"},
+    "subject": {"type": "string"},
+    "device": {"type": "string"},
+    "resource": {"type": "string"},
+    "action": {"type": "string"},
+    "decision": {"enum": ["ALLOW", "DENY"]},
+    "policy_version": {"type": "integer"},
+    "request_hash": {"type": "string"},
+    "prev_hash": {"type": "string"},
+    "hash": {"type": "string"},
+    "signature": {"type": "string"},
+    "seq": {"type": "integer"},
+    "sync": {"type": "boolean"},
+    "status": {"enum": ["queued", "anchored"]},
+    "block": {"type": "integer"},
+    "batchId": {"type": "integer"}
+  }
+}

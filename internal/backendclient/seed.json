@@ -1,0 +1,44 @@
+{
+"shipment": [
+{"id":"SHP-2401","orderId":"PO-1001","origin":"Ho Chi Minh","destination":"Hanoi","warehouseId":"WH-HCM","partnerOrg":"VNEXPRESS","status":"IN_TRANSIT","eta":"2026-12-23","hazmat":false,"sensitivity":"internal","valueUSD":42000,"costUSD":1250,"createdBy":"u-mgr","vehicleId":"VH-01","internalNotes":"Priority customer","events":[{"ts":"2026-12-20T08:00","text":"Picked up at WH-HCM"},{"ts":"2026-12-21T06:30","text":"Departed Da Nang sort centre"}]},
+{"id":"SHP-2402","orderId":"PO-1002","origin":"Ho Chi Minh","destination":"Can Tho","warehouseId":"WH-HCM","partnerOrg":"VNEXPRESS","status":"PLANNED","eta":"2026-12-24","hazmat":true,"sensitivity":"internal","valueUSD":18500,"costUSD":420,"createdBy":"u-disp","vehicleId":"VH-02","internalNotes":"Lithium batteries class 9","events":[{"ts":"2026-12-21T09:00","text":"Dispatch planned"}]},
+{"id":"SHP-2403","orderId":"PO-1003","origin":"Hanoi","destination":"Hai Phong","warehouseId":"WH-HAN","partnerOrg":"GLOBALSHIP","status":"DELIVERED","eta":"2026-12-19","hazmat":false,"sensitivity":"internal","valueUSD":9800,"costUSD":310,"createdBy":"u-mgr","vehicleId":"VH-04","internalNotes":null,"events":[{"ts":"2026-12-19T15:20","text":"Delivered, signed by consignee"}]},
+{"id":"SHP-2404","orderId":"PO-1004","origin":"Hanoi","destination":"Da Nang","warehouseId":"WH-HAN","partnerOrg":"GLOBALSHIP","status":"DELAYED","eta":"2026-12-22","hazmat":true,"sensitivity":"internal","valueUSD":27000,"costUSD":900,"createdBy":"u-disp","vehicleId":"VH-05","internalNotes":"Weather delay on Hai Van pass","events":[{"ts":"2026-12-21T05:10","text":"Delayed: road closure"}]},
+{"id":"SHP-2405","orderId":"PO-1005","origin":"Da Nang","destination":"Ho Chi Minh","warehouseId":"WH-DAD","partnerOrg":"VNEXPRESS","status":"PLANNED","eta":"2026-12-27","hazmat":false,"sensitivity":"confidential","valueUSD":61000,"costUSD":1800,"createdBy":"u-mgr","vehicleId":"VH-03","internalNotes":"Lab fixture","events":[]},
+{"id":"SHP-2406","orderId":"PO-1006","origin":"Ho Chi Minh","destination":"Vung Tau","warehouseId":"WH-HCM","partnerOrg":"GLOBALSHIP","status":"EXCEPTION","eta":"2026-12-21","hazmat":false,"sensitivity":"internal","valueUSD":6200,"costUSD":150,"createdBy":"u-disp","vehicleId":"VH-06","internalNotes":"Customs paperwork missing","events":[{"ts":"2026-12-21T10:00","text":"Held: missing documents"}]},
+{"id":"SHP-2407","orderId":"PO-1007","origin":"Hanoi","destination":"Ho Chi Minh","warehouseId":"WH-HAN","partnerOrg":"VNEXPRESS","status":"PLANNED","eta":"2026-12-26","hazmat":false,"sensitivity":"internal","valueUSD":33500,"costUSD":1100,"createdBy":"u-mgr","vehicleId":"VH-01","internalNotes":null,"events":[{"ts":"2026-12-21T11:00","text":"Booked"}]},
+{"id":"SHP-2408","orderId":"PO-1008","origin":"Da Nang","destination":"Hue","warehouseId":"WH-DAD","partnerOrg":"GLOBALSHIP","status":"IN_TRANSIT","eta":"2026-12-21","hazmat":false,"sensitivity":"internal","valueUSD":4100,"costUSD":95,"createdBy":"u-disp","vehicleId":"VH-05","internalNotes":null,"events":[{"ts":"2026-12-21T12:15","text":"Out for delivery"}]}
+],
+"order": [
+{"id":"PO-1001","partnerOrg":"TECHPARTS","warehouseId":"WH-HCM","items":"Controller boards ×500","status":"PENDING_APPROVAL","valueUSD":85000,"createdBy":"u-mgr","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1002","partnerOrg":"TECHPARTS","warehouseId":"WH-HCM","items":"Li-ion cells ×2000","status":"PENDING_APPROVAL","valueUSD":18500,"createdBy":"u-hcm","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1003","partnerOrg":"FRESHFARM","warehouseId":"WH-HAN","items":"Produce crates ×300","status":"APPROVED","valueUSD":9800,"createdBy":"u-mgr","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1004","partnerOrg":"TECHPARTS","warehouseId":"WH-HAN","items":"Solvent drums ×60","status":"PENDING_APPROVAL","valueUSD":30000,"createdBy":"u-fin","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1005","partnerOrg":"PACKWELL","warehouseId":"WH-DAD","items":"Cartons ×5000","status":"DRAFT","valueUSD":2400,"createdBy":"u-mgr","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1006","partnerOrg":"FRESHFARM","warehouseId":"WH-HCM","items":"Cold packs ×900","status":"FULFILLED","valueUSD":6200,"createdBy":"u-hcm","sensitivity":"internal","internalNotes":null},
+{"id":"PO-1007","partnerOrg":"TECHPARTS","warehouseId":"WH-HAN","items":"Sensors ×1200","status":"DRAFT","valueUSD":33500,"createdBy":"u-han","sensitivity":"internal","internalNotes":null}
+],
+"inventory": [
+{"id":"SKU-1001","name":"Controller board X2","warehouseId":"WH-HCM","qty":420,"reorderPoint":150,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1002","name":"Li-ion cell 18650","warehouseId":"WH-HCM","qty":90,"reorderPoint":400,"hazmat":true,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1003","name":"Solvent drum","warehouseId":"WH-HAN","qty":35,"reorderPoint":20,"hazmat":true,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1004","name":"Carton M","warehouseId":"WH-HAN","qty":2200,"reorderPoint":500,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1005","name":"Sensor S1","warehouseId":"WH-HAN","qty":640,"reorderPoint":200,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1006","name":"Cold pack","warehouseId":"WH-DAD","qty":310,"reorderPoint":100,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1007","name":"GPS tracker T5","warehouseId":"WH-HCM","qty":260,"reorderPoint":100,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"},
+{"id":"SKU-1008","name":"Pallet wrap","warehouseId":"WH-DAD","qty":75,"reorderPoint":120,"hazmat":false,"sensitivity":"internal","partnerOrg":"FTES"}
+],
+"vehicle": [
+{"id":"VH-01","type":"Truck 8t","partnerOrg":"VNEXPRESS","status":"EN_ROUTE","driver":"Driver A","warehouseId":"WH-HCM","hazmat":false,"sensitivity":"internal"},
+{"id":"VH-02","type":"Van","partnerOrg":"VNEXPRESS","status":"IDLE","driver":"Driver B","warehouseId":"WH-HCM","hazmat":true,"sensitivity":"internal"},
+{"id":"VH-03","type":"Truck 5t","partnerOrg":"VNEXPRESS","status":"IDLE","driver":"Driver C","warehouseId":"WH-DAD","hazmat":false,"sensitivity":"internal"},
+{"id":"VH-04","type":"Van","partnerOrg":"GLOBALSHIP","status":"IDLE","driver":"Driver D","warehouseId":"WH-HAN","hazmat":false,"sensitivity":"internal"},
+{"id":"VH-05","type":"Truck 8t","partnerOrg":"GLOBALSHIP","status":"EN_ROUTE","driver":"Driver E","warehouseId":"WH-HAN","hazmat":true,"sensitivity":"internal"},
+{"id":"VH-06","type":"Van","partnerOrg":"GLOBALSHIP","status":"MAINTENANCE","driver":"Driver F","warehouseId":"WH-HCM","hazmat":false,"sensitivity":"internal"}
+],
+"supplier": [
+{"id":"SUP-1","name":"TechParts","partnerOrg":"TECHPARTS","rating":4.6,"contractValueUSD":480000,"contact":"sales@techparts.example","sensitivity":"confidential"},
+{"id":"SUP-2","name":"FreshFarm","partnerOrg":"FRESHFARM","rating":4.2,"contractValueUSD":150000,"contact":"sales@freshfarm.example","sensitivity":"confidential"},
+{"id":"SUP-3","name":"PackWell","partnerOrg":"PACKWELL","rating":3.9,"contractValueUSD":90000,"contact":"sales@packwell.example","sensitivity":"confidential"}
+]
+}

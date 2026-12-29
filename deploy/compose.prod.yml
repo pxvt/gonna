@@ -1,0 +1,53 @@
+# One Host VM. Host state lives in /opt/gonna (never in git). See docs/DEPLOY.md.
+# Still LAB adapters: dev chain + in-memory back-end.
+services:
+  gonna:
+    image: ${GONNA_IMAGE:?set GONNA_IMAGE}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1.5
+    environment:
+      HOST_ID: ${HOST_ID:?}
+      CHAIN_MODE: dev
+      BACKEND_MODE: memory
+      IDENTITY_REGISTRY_FILE: /keys/registry.json
+      REDIS_URL: rediss://:${REDIS_PASSWORD:?}@${REDIS_HOSTNAME:?}:6379/0
+      SSL_CERT_FILE: /certs/ca.crt # trust the lab CA for the Redis connection
+      TLS_CERT: /certs/host.crt
+      TLS_KEY: /certs/host.key
+      LISTEN_ADDR: ":8443"
+      METRICS_ADDR: ":9090" # reachable only on the gonna-metrics network
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:?}
+      POLICY_TZ: Asia/Ho_Chi_Minh
+    extra_hosts: ["${REDIS_HOSTNAME}:${REDIS_IP:?}"]
+    ports: ["8443:8443"]
+    volumes:
+      - /opt/gonna/certs:/certs:ro
+      - /opt/gonna/keys/registry.json:/keys/registry.json:ro
+      - data:/data
+    networks: [default, gonna-metrics]
+
+  # Shared by both Hosts; runs on Host 1 only (RUN_REDIS=true).
+  redis:
+    profiles: [redis]
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: >
+      redis-server --port 0 --tls-port 6379 --tls-auth-clients no
+      --tls-cert-file /certs/redis.crt --tls-key-file /certs/redis.key --tls-ca-cert-file /certs/ca.crt
+      --requirepass ${REDIS_PASSWORD} --appendonly yes
+    ports: ["6379:6379"]
+    volumes:
+      - /opt/gonna/redis-certs:/certs:ro
+      - redis:/data
+
+volumes:
+  data:
+  redis:
+
+networks:
+  gonna-metrics:
+    external: true

@@ -1,0 +1,22 @@
+# Separate compose project: stopping it must not affect the access path.
+# docker network create gonna-metrics   (once)
+# docker compose -p gonna-obs -f ops/observability/compose.yml up -d
+services:
+  prometheus:
+    image: prom/prometheus
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prom:/prometheus
+    ports: ["127.0.0.1:9091:9090"]
+    networks: [gonna-metrics]
+
+volumes:
+  prom:
+
+networks:
+  gonna-metrics:
+    external: true

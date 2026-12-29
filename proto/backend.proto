@@ -1,0 +1,21 @@
+// Proposed Host -> Back-end contract (appendix §E). trustchain-backend must publish the real one.
+syntax = "proto3";
+package trustchain.backend.v1;
+import "google/protobuf/struct.proto";
+
+service DataService {
+  rpc List(ListRequest) returns (ListResponse);
+  rpc Get(GetRequest) returns (Row);
+  rpc Create(WriteRequest) returns (Row);
+  rpc Update(WriteRequest) returns (Row);
+  rpc Delete(GetRequest) returns (Row);
+  rpc Transition(TransitionRequest) returns (Row);
+  rpc Health(Empty) returns (Empty);
+}
+message Empty {}
+message ListRequest { string type = 1; }
+message ListResponse { repeated Row rows = 1; }
+message GetRequest { string type = 1; string id = 2; }
+message WriteRequest { string type = 1; string id = 2; google.protobuf.Struct data = 3; string actor = 4; }
+message TransitionRequest { string type = 1; string id = 2; string action = 3; string actor = 4; string actor_name = 5; }
+message Row { google.protobuf.Struct data = 1; }

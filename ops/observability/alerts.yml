@@ -1,0 +1,18 @@
+groups:
+  - name: gonna
+    rules:
+      - alert: HostDown
+        expr: up{job="gonna"} == 0
+        for: 1m
+      - alert: ChainUnreachable
+        expr: trustchain_host_chain_up == 0
+        for: 1m
+      - alert: BackendBreakerOpen
+        expr: trustchain_host_backend_breaker_state == 2
+        for: 1m
+      - alert: EvidenceNotAnchored
+        expr: trustchain_host_anchor_lag_seconds > 60
+        for: 2m
+      - alert: DenySpike
+        expr: rate(trustchain_host_requests_total{decision="deny"}[5m]) > 1
+        for: 5m

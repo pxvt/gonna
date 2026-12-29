@@ -1,0 +1,1174 @@
+{
+ "policyVersion": 7,
+ "defaultEnv": {
+  "hour": 10,
+  "network": "corp",
+  "deviceTrusted": true,
+  "mfa": true,
+  "riskScore": 5
+ },
+ "subjects": {
+  "u-admin": {
+   "id": "u-admin",
+   "name": "Linh Nguyen",
+   "role": "ADMIN",
+   "department": "it",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 1000000000,
+   "onCall": true
+  },
+  "u-mgr": {
+   "id": "u-mgr",
+   "name": "Minh Tran",
+   "role": "LOGISTICS_MANAGER",
+   "department": "operations",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 100000,
+   "onCall": false
+  },
+  "u-hcm": {
+   "id": "u-hcm",
+   "name": "Hoa Le",
+   "role": "WAREHOUSE_STAFF",
+   "department": "warehouse",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "site",
+   "warehouseIds": [
+    "WH-HCM"
+   ],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  "u-han": {
+   "id": "u-han",
+   "name": "Nam Pham",
+   "role": "WAREHOUSE_STAFF",
+   "department": "warehouse",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "site",
+   "warehouseIds": [
+    "WH-HAN"
+   ],
+   "clearance": 2,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  "u-disp": {
+   "id": "u-disp",
+   "name": "Tuan Vo",
+   "role": "DISPATCHER",
+   "department": "operations",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [
+    "HAZMAT"
+   ],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  "u-fin": {
+   "id": "u-fin",
+   "name": "Mai Dang",
+   "role": "FINANCE",
+   "department": "finance",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [],
+   "approvalLimitUSD": 50000,
+   "onCall": false
+  },
+  "u-carrier": {
+   "id": "u-carrier",
+   "name": "Khoa Bui",
+   "role": "CARRIER",
+   "department": "external",
+   "org": "VNEXPRESS",
+   "orgType": "external",
+   "scope": "org",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": true
+  },
+  "u-supplier": {
+   "id": "u-supplier",
+   "name": "Anna Tech",
+   "role": "SUPPLIER",
+   "department": "external",
+   "org": "TECHPARTS",
+   "orgType": "external",
+   "scope": "org",
+   "warehouseIds": [],
+   "clearance": 2,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  },
+  "u-auditor": {
+   "id": "u-auditor",
+   "name": "Bao Hoang",
+   "role": "AUDITOR",
+   "department": "compliance",
+   "org": "FTES",
+   "orgType": "internal",
+   "scope": "global",
+   "warehouseIds": [],
+   "clearance": 3,
+   "certifications": [],
+   "approvalLimitUSD": 0,
+   "onCall": false
+  }
+ },
+ "cases": [
+  {
+   "id": "C01",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C02",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HAN",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.site-scope"
+    ],
+    "reasonCodes": [
+     "abac.site-scope"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C03",
+   "subject": "u-hcm",
+   "action": "list",
+   "resource": {
+    "type": "inventory"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C04",
+   "subject": "u-disp",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "confidential"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.clearance-level"
+    ],
+    "reasonCodes": [
+     "abac.clearance-level"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C05",
+   "subject": "u-fin",
+   "action": "read",
+   "resource": {
+    "type": "supplier",
+    "sensitivity": "confidential"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C06",
+   "subject": "u-fin",
+   "action": "read",
+   "resource": {
+    "type": "supplier",
+    "sensitivity": "confidential"
+   },
+   "env": {
+    "deviceTrusted": false
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.untrusted-device"
+    ],
+    "reasonCodes": [
+     "abac.untrusted-device"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C07",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "hazmat": true,
+    "warehouseId": "WH-HCM"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C08",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "hazmat": true,
+    "warehouseId": "WH-HCM"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.hazmat-certification"
+    ],
+    "reasonCodes": [
+     "abac.hazmat-certification"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C09",
+   "subject": "u-disp",
+   "action": "dispatch",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "hazmat": true,
+    "warehouseId": "WH-HCM"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C10",
+   "subject": "u-fin",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 85000,
+    "createdBy": "u-x"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.approval-limit"
+    ],
+    "reasonCodes": [
+     "abac.approval-limit"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C11",
+   "subject": "u-mgr",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 85000,
+    "createdBy": "u-x"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C12",
+   "subject": "u-fin",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 1000,
+    "createdBy": "u-fin"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.separation-of-duties"
+    ],
+    "reasonCodes": [
+     "abac.separation-of-duties"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C13",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 23
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.off-hours-writes"
+    ],
+    "reasonCodes": [
+     "abac.off-hours-writes"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C14",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 23
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C15",
+   "subject": "u-admin",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 23
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C16",
+   "subject": "u-carrier",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "partnerOrg": "VNEXPRESS"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD",
+     "internalNotes",
+     "valueUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C17",
+   "subject": "u-carrier",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "partnerOrg": "GLOBALSHIP"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.partner-org-isolation"
+    ],
+    "reasonCodes": [
+     "abac.partner-org-isolation"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C18",
+   "subject": "u-admin",
+   "action": "read",
+   "resource": {
+    "type": "monitor"
+   },
+   "env": {
+    "riskScore": 85
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.high-risk-session"
+    ],
+    "reasonCodes": [
+     "abac.high-risk-session"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C19",
+   "subject": "u-fin",
+   "action": "export",
+   "resource": {
+    "type": "shipment"
+   },
+   "env": {
+    "network": "public"
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.export-public-network"
+    ],
+    "reasonCodes": [
+     "abac.export-public-network"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C20",
+   "subject": "u-admin",
+   "action": "update",
+   "resource": {
+    "type": "policy"
+   },
+   "env": {
+    "mfa": false
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.mfa-required-admin"
+    ],
+    "reasonCodes": [
+     "abac.mfa-required-admin"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C21",
+   "subject": "u-disp",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C22",
+   "subject": "u-fin",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C23",
+   "subject": "u-carrier",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "partnerOrg": "VNEXPRESS"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD",
+     "internalNotes",
+     "valueUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C24",
+   "subject": "u-supplier",
+   "action": "read",
+   "resource": {
+    "type": "shipment"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": false,
+    "denyRules": [],
+    "reasonCodes": [
+     "rbac.no-permission"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C25",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HAN",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 8
+   },
+   "disabledRules": [
+    "abac.site-scope"
+   ],
+   "policyVersion": 8
+  },
+  {
+   "id": "C26",
+   "subject": "u-admin",
+   "action": "read",
+   "resource": {
+    "type": "monitor"
+   },
+   "env": {
+    "riskScore": 79
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C27",
+   "subject": "u-admin",
+   "action": "read",
+   "resource": {
+    "type": "monitor"
+   },
+   "env": {
+    "riskScore": 80
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.high-risk-session"
+    ],
+    "reasonCodes": [
+     "abac.high-risk-session"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C28",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 5
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.off-hours-writes"
+    ],
+    "reasonCodes": [
+     "abac.off-hours-writes"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C29",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 6
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C30",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 21
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C31",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "hour": 22
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.off-hours-writes"
+    ],
+    "reasonCodes": [
+     "abac.off-hours-writes"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C32",
+   "subject": "u-fin",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 50000,
+    "createdBy": "u-x"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C33",
+   "subject": "u-fin",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 50001,
+    "createdBy": "u-x"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.approval-limit"
+    ],
+    "reasonCodes": [
+     "abac.approval-limit"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C34",
+   "subject": "u-disp",
+   "action": "read",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C35",
+   "subject": "u-carrier",
+   "action": "update",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "partnerOrg": "VNEXPRESS"
+   },
+   "env": {
+    "hour": 23
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "costUSD",
+     "internalNotes",
+     "valueUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C36",
+   "subject": "u-hcm",
+   "action": "update",
+   "resource": {
+    "type": "shipment",
+    "sensitivity": "internal",
+    "hazmat": true,
+    "warehouseId": "WH-HAN"
+   },
+   "env": {
+    "hour": 23
+   },
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.site-scope",
+     "abac.hazmat-certification",
+     "abac.off-hours-writes"
+    ],
+    "reasonCodes": [
+     "abac.site-scope",
+     "abac.hazmat-certification",
+     "abac.off-hours-writes"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C37",
+   "subject": "u-mgr",
+   "action": "create",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C38",
+   "subject": "u-auditor",
+   "action": "approve",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 100,
+    "createdBy": "u-x"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": false,
+    "denyRules": [
+     "abac.approval-limit"
+    ],
+    "reasonCodes": [
+     "rbac.no-permission",
+     "abac.approval-limit"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C39",
+   "subject": "u-auditor",
+   "action": "export",
+   "resource": {
+    "type": "shipment"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": false,
+    "denyRules": [],
+    "reasonCodes": [
+     "rbac.no-permission"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C40",
+   "subject": "u-auditor",
+   "action": "list",
+   "resource": {
+    "type": "evidence"
+   },
+   "env": {
+    "deviceTrusted": false
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C41",
+   "subject": "u-hcm",
+   "action": "list",
+   "resource": {
+    "type": "user"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": false,
+    "denyRules": [],
+    "reasonCodes": [
+     "rbac.no-permission"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C42",
+   "subject": "u-supplier",
+   "action": "read",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "partnerOrg": "TECHPARTS",
+    "warehouseId": "WH-HCM"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [
+     "internalNotes",
+     "valueUSD"
+    ],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C43",
+   "subject": "u-supplier",
+   "action": "read",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "partnerOrg": "FRESHFARM"
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": true,
+    "denyRules": [
+     "abac.partner-org-isolation"
+    ],
+    "reasonCodes": [
+     "abac.partner-org-isolation"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C44",
+   "subject": "u-supplier",
+   "action": "create",
+   "resource": {
+    "type": "session"
+   },
+   "env": {},
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C45",
+   "subject": "u-admin",
+   "action": "read",
+   "resource": {
+    "type": "policy"
+   },
+   "env": {
+    "mfa": false
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C46",
+   "subject": "u-hcm",
+   "action": "read",
+   "resource": {
+    "type": "inventory",
+    "warehouseId": "WH-HCM",
+    "sensitivity": "internal"
+   },
+   "env": {
+    "deviceTrusted": false
+   },
+   "expect": {
+    "effect": "ALLOW",
+    "rbacGranted": true,
+    "denyRules": [],
+    "reasonCodes": [],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  },
+  {
+   "id": "C47",
+   "subject": "u-disp",
+   "action": "create",
+   "resource": {
+    "type": "order",
+    "sensitivity": "internal",
+    "valueUSD": 10
+   },
+   "env": {},
+   "expect": {
+    "effect": "DENY",
+    "rbacGranted": false,
+    "denyRules": [],
+    "reasonCodes": [
+     "rbac.no-permission"
+    ],
+    "maskFields": [],
+    "policyVersion": 7
+   }
+  }
+ ]
+}

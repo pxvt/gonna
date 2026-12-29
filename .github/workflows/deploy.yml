@@ -1,0 +1,72 @@
+name: deploy
+
+# Manual only. Runs on a self-hosted runner installed on each Host VM (labels: host1, host2).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released tag, e.g. v0.1.0 (an older tag = rollback)
+        required: true
+      target:
+        type: choice
+        options: [host1, host2, both]
+        default: both
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-gonna
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      hosts: ${{ steps.p.outputs.hosts }}
+    steps:
+      - id: p
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [ "$TARGET" = both ]; then echo 'hosts=["host1","host2"]'; else echo "hosts=[\"$TARGET\"]"; fi >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: plan
+    strategy:
+      max-parallel: 1 # rolling: Host 2 only after Host 1 is healthy
+      fail-fast: true
+      matrix:
+        host: ${{ fromJSON(needs.plan.outputs.hosts) }}
+    runs-on: [self-hosted, "${{ matrix.host }}"]
+    environment: ${{ matrix.host }}
+    env:
+      GONNA_DIR: /opt/gonna
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.version }}
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: deploy
+        run: |
+          export GONNA_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+          docker network inspect gonna-metrics >/dev/null 2>&1 || docker network create gonna-metrics
+          profile=()
+          grep -q '^RUN_REDIS=true' "$GONNA_DIR/host.env" && profile=(--profile redis)
+          docker compose -p gonna --env-file "$GONNA_DIR/host.env" -f deploy/compose.prod.yml "${profile[@]}" pull
+          docker compose -p gonna --env-file "$GONNA_DIR/host.env" -f deploy/compose.prod.yml "${profile[@]}" up -d
+      - name: health check over TLS
+        run: |
+          . "$GONNA_DIR/host.env"
+          url="https://$HOST_FQDN:8443"
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors --noproxy '*' \
+            --cacert "$GONNA_DIR/certs/ca.crt" --resolve "$HOST_FQDN:8443:127.0.0.1" "$url/healthz"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' --cacert "$GONNA_DIR/certs/ca.crt" \
+            --resolve "$HOST_FQDN:8443:127.0.0.1" "$url/api/shipment")
+          test "$code" = 401 # anonymous access must be refused
