@@ -32,6 +32,7 @@ type Options struct {
 	Origins                              []string
 	Location                             *time.Location
 	AllowHourOverride, HSTS              bool
+	ChainMode                            string // shown on the monitor page
 	UserBurst, UserRate                  float64
 	LoginBurst, LoginRate                float64
 	GlobalBurst, GlobalRate              float64

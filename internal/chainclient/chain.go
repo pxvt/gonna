@@ -71,7 +71,17 @@ type DevChain struct {
 	identities map[string]Identity
 	state      devState
 	down       bool
+	offline    bool
 }
+
+// NewOff is used when no blockchain runs: identities come from the registry file, revocations and
+// anchors live in memory only, and evidence is reported as "local", never as "anchored".
+func NewOff(identities map[string]Identity) *DevChain {
+	return &DevChain{identities: identities, state: devState{Revoked: map[string]bool{}}, offline: true}
+}
+
+// Offline reports that "anchoring" proves nothing.
+func (d *DevChain) Offline() bool { return d.offline }
 
 // NewDev loads identities from a registry file: {"u-x":{"alg":1,"pubKeyHex":"04..."}}.
 // path may be empty to keep state in memory.

@@ -246,6 +246,6 @@ func (s *Server) monitor(w http.ResponseWriter, req *request) {
 		"requests": m.Requests.Load(), "allowed": m.Allowed.Load(), "denied": m.Denied.Load(),
 		"sessions": m.Sessions(), "queueDepth": depth, "chainLagMs": lag.Milliseconds(),
 		"breaker": s.backend.State(), "chainUp": m.ChainUp.Load(), "p95": int(m.P95()),
-		"rateLimited": m.RateLimited.Load(), "shed": m.Shed.Load(),
+		"rateLimited": m.RateLimited.Load(), "shed": m.Shed.Load(), "chainMode": s.opt.ChainMode,
 	}, Decision: &d, EvidenceID: id})
 }

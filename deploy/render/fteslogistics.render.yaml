@@ -1,0 +1,16 @@
+# Copy to fteslogistics as render.yaml (assumes npm and a dist/ output).
+services:
+  - type: web
+    name: fteslogistics
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_MODE
+        value: http
+      - key: VITE_HOST_URL
+        sync: false # https://<gonna>.onrender.com, no trailing slash

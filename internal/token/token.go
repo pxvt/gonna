@@ -74,27 +74,36 @@ func (s *Signer) Issue(c Claims) (string, error) {
 var ErrInvalid = errors.New("invalid token")
 
 func (s *Signer) Verify(tok string, now time.Time) (Claims, error) {
+	c, kid, err := VerifyWithKey(&s.Key.PublicKey, tok, now)
+	if err != nil || kid != s.KID || c.Iss != s.Issuer {
+		return Claims{}, ErrInvalid
+	}
+	return c, nil
+}
+
+// VerifyWithKey checks signature and expiry with only the public key (what a Back-end does).
+func VerifyWithKey(pub *ecdsa.PublicKey, tok string, now time.Time) (Claims, string, error) {
 	var c Claims
 	parts := strings.Split(tok, ".")
 	if len(parts) != 3 {
-		return c, ErrInvalid
+		return c, "", ErrInvalid
 	}
 	head, err1 := b64.DecodeString(parts[0])
 	body, err2 := b64.DecodeString(parts[1])
 	sig, err3 := b64.DecodeString(parts[2])
 	var h struct{ Alg, Kid string }
 	if err1 != nil || err2 != nil || err3 != nil || len(sig) != 64 ||
-		json.Unmarshal(head, &h) != nil || h.Alg != "ES256" || h.Kid != s.KID {
-		return c, ErrInvalid
+		json.Unmarshal(head, &h) != nil || h.Alg != "ES256" {
+		return c, "", ErrInvalid
 	}
 	sum := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
-	if !ecdsa.Verify(&s.Key.PublicKey, sum[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
-		return c, ErrInvalid
+	if !ecdsa.Verify(pub, sum[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
+		return c, "", ErrInvalid
 	}
-	if json.Unmarshal(body, &c) != nil || c.Iss != s.Issuer || now.Unix() >= c.Exp {
-		return c, ErrInvalid
+	if json.Unmarshal(body, &c) != nil || now.Unix() >= c.Exp {
+		return c, "", ErrInvalid
 	}
-	return c, nil
+	return c, h.Kid, nil
 }
 
 // LoadKey reads an EC P-256 private key in PEM form. With create=true a missing file is generated (lab only).

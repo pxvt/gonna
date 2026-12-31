@@ -88,6 +88,9 @@ type Ledger struct {
 	inflight map[uint64]bool
 	pending  map[uint64]time.Time
 	wake     chan struct{}
+
+	// Sink, when set, receives every stored record (e.g. to copy it to stdout).
+	Sink func(Record)
 }
 
 func Open(dir, host string, key *ecdsa.PrivateKey, chain chainclient.Chain) (*Ledger, error) {
@@ -208,6 +211,9 @@ func (l *Ledger) Record(ctx context.Context, e Event, sync bool) (string, error)
 	}
 	queued := len(l.pending) - len(l.inflight)
 	l.mu.Unlock()
+	if l.Sink != nil {
+		l.Sink(r)
+	}
 
 	if sync {
 		l.anchorOne(context.WithoutCancel(ctx), r)
@@ -306,10 +312,14 @@ func (l *Ledger) Recent(limit int) []View {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	out := []View{}
+	offline, _ := l.Chain.(interface{ Offline() bool })
 	for i := len(l.records) - 1; i >= 0 && len(out) < limit; i-- {
 		v := View{Record: l.records[i], Status: "queued"}
 		if a, ok := l.anchored[v.Seq]; ok {
 			v.Status, v.Block, v.BatchID = "anchored", a.Block, a.Batch
+			if offline != nil && offline.Offline() {
+				v.Status, v.Block, v.BatchID = "local", 0, 0
+			}
 		}
 		out = append(out, v)
 	}

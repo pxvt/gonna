@@ -3,6 +3,8 @@
 Host gateway của TrustChain Zero Trust Access Lab: xác thực, PEP/PDP, token, evidence.
 Go 1.22+, **chỉ dùng thư viện chuẩn**. Hợp đồng: `gonna-host-spec.md`, phụ lục, `openapi.yaml`.
 
+**Hai chế độ (Render online / blockchain test): [docs/RENDER.md](docs/RENDER.md).**
+
 **Deploy và nối 4 repo (`gonna`, `fteslogistics`, `bdatlogistics`, `lidan`): [docs/DEPLOY.md](docs/DEPLOY.md).**
 
 ## Chạy lab

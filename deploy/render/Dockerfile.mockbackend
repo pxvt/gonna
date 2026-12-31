@@ -1,0 +1,10 @@
+# Optional second Render service that stands in for bdatlogistics.
+FROM golang:1.27 AS build
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -o /mockbackend ./cmd/mockbackend
+
+FROM gcr.io/distroless/static-debian12:nonroot
+USER 65532:1000
+COPY --from=build /mockbackend /mockbackend
+ENTRYPOINT ["/mockbackend"]

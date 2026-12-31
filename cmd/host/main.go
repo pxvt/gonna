@@ -59,11 +59,17 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Only the lab adapters exist, so they must be asked for explicitly.
-	if os.Getenv("CHAIN_MODE") != "dev" || os.Getenv("BACKEND_MODE") != "memory" {
-		return errors.New("set CHAIN_MODE=dev and BACKEND_MODE=memory: the Besu and gRPC adapters are not implemented yet")
+	mode, err := selectModes()
+	if err != nil {
+		return err
 	}
-	log.Warn("LAB MODE: in-process dev chain and in-memory back-end; not for production")
+	log.Info("modes", "gonna", mode.name, "chain", mode.chain, "backend", mode.backend)
+	if mode.chain != "rpc" {
+		log.Warn("no blockchain: identities come from the registry file; revocations and evidence are lost on restart")
+	}
+	if mode.backend == "memory" {
+		log.Warn("in-memory demo data: changes are lost on restart")
+	}
 
 	hostID := env("HOST_ID", "host-1")
 	dataDir := env("DATA_DIR", "data")
@@ -72,7 +78,7 @@ func run(log *slog.Logger) error {
 	}
 
 	opt := gateway.Defaults()
-	var err error
+	opt.ChainMode = mode.chain
 	if opt.TokenTTL, err = duration("TOKEN_TTL", opt.TokenTTL); err != nil {
 		return err
 	}
@@ -94,10 +100,11 @@ func run(log *slog.Logger) error {
 
 	cert, key := os.Getenv("TLS_CERT"), os.Getenv("TLS_KEY")
 	useTLS := cert != "" && key != ""
-	if !useTLS && os.Getenv("ALLOW_INSECURE_HTTP") != "true" {
-		return errors.New("TLS_CERT and TLS_KEY are required (lab only: ALLOW_INSECURE_HTTP=true)")
+	proxyTLS := os.Getenv("TLS_TERMINATED_BY_PROXY") == "true" // e.g. Render's edge
+	if !useTLS && !proxyTLS && os.Getenv("ALLOW_INSECURE_HTTP") != "true" {
+		return errors.New("set TLS_CERT and TLS_KEY, or TLS_TERMINATED_BY_PROXY=true (lab only: ALLOW_INSECURE_HTTP=true)")
 	}
-	opt.HSTS = useTLS
+	opt.HSTS = useTLS || proxyTLS
 
 	engine, err := policy.Load(policybundle.V7)
 	if err != nil {
@@ -107,7 +114,7 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return fmt.Errorf("identity registry (run `make keys`): %w", err)
 	}
-	chain, err := chainclient.NewDev(filepath.Join(dataDir, "devchain.json"), identities)
+	chain, err := openChain(ctx, mode.chain, dataDir, identities, engine)
 	if err != nil {
 		return err
 	}
@@ -124,11 +131,11 @@ func run(log *slog.Logger) error {
 		st = r
 	}
 
-	tokenKey, err := token.LoadKey(env("TOKEN_SIGNING_KEY", filepath.Join(dataDir, "token.pem")), true)
+	tokenKey, err := token.LoadKey(env("TOKEN_SIGNING_KEY", filepath.Join(dataDir, "token.pem")), mode.generateKeys)
 	if err != nil {
 		return err
 	}
-	evidenceKey, err := token.LoadKey(env("EVIDENCE_SIGNING_KEY", filepath.Join(dataDir, "evidence.pem")), true)
+	evidenceKey, err := token.LoadKey(env("EVIDENCE_SIGNING_KEY", filepath.Join(dataDir, "evidence.pem")), mode.generateKeys)
 	if err != nil {
 		return err
 	}
@@ -144,11 +151,14 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	memory, err := backendclient.NewMemory()
+	if mode.chain == "off" { // the only trace that survives a restart is the platform's log
+		ledger.Sink = func(r evidence.Record) { log.Info("evidence", "record", r) }
+	}
+	next, backendTimeout, probeEvery, err := openBackend(mode)
 	if err != nil {
 		return err
 	}
-	backend := &backendclient.Breaker{Next: memory, Timeout: 800 * time.Millisecond, Threshold: 3, Cooldown: 8 * time.Second}
+	backend := &backendclient.Breaker{Next: next, Timeout: backendTimeout, Threshold: 3, Cooldown: 8 * time.Second}
 	metrics := observability.New()
 
 	srv, err := gateway.New(opt, gateway.Deps{Engine: engine, Store: st, Chain: chain, Backend: backend,
@@ -159,7 +169,21 @@ func run(log *slog.Logger) error {
 	}
 
 	go ledger.Run(ctx, 5*time.Second)
-	go func() { // passive-friendly probes: low, fixed frequency
+	if probeEvery > 0 {
+		go func() { // low, fixed frequency
+			t := time.NewTicker(probeEvery)
+			defer t.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-t.C:
+					_ = backend.Health(ctx)
+				}
+			}
+		}()
+	}
+	go func() { // chain probe
 		t := time.NewTicker(15 * time.Second)
 		defer t.Stop()
 		for {
@@ -167,7 +191,6 @@ func run(log *slog.Logger) error {
 			case <-ctx.Done():
 				return
 			case <-t.C:
-				_ = backend.Health(ctx)
 				cctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 				metrics.ChainUp.Store(chain.Ping(cctx) == nil)
 				cancel()
@@ -187,7 +210,7 @@ func run(log *slog.Logger) error {
 		metrics.WritePrometheus(w, depth, lag, backend.State())
 	})
 	metricsSrv := newServer(env("METRICS_ADDR", "127.0.0.1:9090"), mm)
-	api := newServer(env("LISTEN_ADDR", ":8443"), srv.Handler())
+	api := newServer(env("LISTEN_ADDR", ":"+env("PORT", "8443")), srv.Handler())
 
 	errs := make(chan error, 2)
 	go func() {
@@ -197,7 +220,7 @@ func run(log *slog.Logger) error {
 		}
 	}()
 	go func() {
-		log.Info("listening", "addr", api.Addr, "tls", useTLS, "host", hostID)
+		log.Info("listening", "addr", api.Addr, "tls", useTLS, "proxyTLS", proxyTLS, "host", hostID)
 		if useTLS {
 			errs <- api.ListenAndServeTLS(cert, key)
 		} else {

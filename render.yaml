@@ -1,0 +1,31 @@
+# Render Blueprint, online mode: Front-end -> gonna -> Back-end, no blockchain. See docs/RENDER.md.
+services:
+  - type: web
+    name: gonna
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: GONNA_MODE
+        value: online
+      - key: HOST_ID
+        value: host-1
+      - key: TLS_TERMINATED_BY_PROXY
+        value: "true"
+      - key: IDENTITY_REGISTRY_FILE
+        value: /etc/secrets/registry.json
+      - key: TOKEN_SIGNING_KEY
+        value: /etc/secrets/token.pem
+      - key: EVIDENCE_SIGNING_KEY
+        value: /etc/secrets/evidence.pem
+      - key: BACKEND_MODE
+        value: http # "memory" until a Back-end exists
+      - key: BACKEND_URL
+        sync: false
+      - key: BACKEND_API_KEY
+        sync: false
+      - key: CORS_ALLOW_ORIGINS
+        sync: false

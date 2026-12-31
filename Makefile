@@ -1,6 +1,6 @@
 VERSION ?= v0.1.0
 
-.PHONY: keys run test build image conformance bindings clients release
+.PHONY: keys run test build image conformance bindings clients release chaintest chaintest-up chaintest-down
 
 keys:
 	go run ./cmd/keygen -out keys
@@ -32,3 +32,19 @@ clients:
 release: build
 	mkdir -p dist
 	cp bin/host schema/evidence-schema-$(VERSION).json schema/metrics.txt dist/
+
+CHAINTEST = docker compose -f deploy/chaintest/compose.yml
+
+# Blockchain test mode. Always starts from a clean chain and clean volumes.
+chaintest:
+	$(CHAINTEST) --profile test down -v
+	$(CHAINTEST) --profile test build
+	$(CHAINTEST) --profile test run --rm test; \
+	status=$$?; [ $$status = 0 ] || $(CHAINTEST) logs; $(CHAINTEST) --profile test down -v; exit $$status
+
+chaintest-up:
+	$(CHAINTEST) --profile test down -v
+	$(CHAINTEST) up --build -d
+
+chaintest-down:
+	$(CHAINTEST) --profile test down -v

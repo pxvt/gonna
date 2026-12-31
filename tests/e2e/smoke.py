@@ -1,11 +1,12 @@
 """End-to-end check: login with a lab key (signed by openssl), list shipments, replay the nonce.
 
-Usage: smoke.py DIR_CONTAINING_keys/ https://host:8443 ca.crt      (run from a tester machine)
+Usage: smoke.py DIR_CONTAINING_keys/ https://host:8443 [ca.crt]    (run from a tester machine)
 """
 
 import base64, json, os, ssl, subprocess, sys, tempfile, time, urllib.request, urllib.error
 
-repo, base, ca = sys.argv[1], sys.argv[2], sys.argv[3]
+repo, base = sys.argv[1], sys.argv[2]
+ca = sys.argv[3] if len(sys.argv) > 3 else None  # omit for a public certificate (Render)
 ctx = ssl.create_default_context(cafile=ca)
 
 def pem_from_jwk(j):

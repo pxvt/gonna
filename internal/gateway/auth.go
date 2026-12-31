@@ -167,7 +167,11 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		rejectIdentity("IDENTITY_REVOKED", "Identity revoked")
 		return
 	}
-	st.set("chain", true, "identity verified, not revoked")
+	detail := "identity verified, not revoked"
+	if s.opt.ChainMode == "off" {
+		detail = "registry file, not revoked (no blockchain)"
+	}
+	st.set("chain", true, detail)
 
 	env := in.Posture.Env(s.now().In(s.opt.Location).Hour(), s.opt.AllowHourOverride)
 	d := s.engine.Evaluate(sub, "create", policy.Resource{"type": "session"}, env, state.Disabled, state.Version)

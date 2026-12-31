@@ -31,6 +31,13 @@ jobs:
       - name: known vulnerabilities in the Go toolchain/stdlib
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
+  chaintest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Host + local chain + Back-end stand-in on one Docker network
+        run: make chaintest
+
   package:
     runs-on: ubuntu-latest
     steps:

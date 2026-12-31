@@ -19,13 +19,21 @@ import (
 
 func main() {
 	out := flag.String("out", "keys", "output directory")
+	ifMissing := flag.Bool("if-missing", false, "do nothing when the keys already exist")
+	shared := flag.Bool("shared", false, "let other users enter the directory (private keys stay 0600)")
 	flag.Parse()
 	if _, err := os.Stat(filepath.Join(*out, "registry.json")); err == nil {
+		if *ifMissing {
+			return
+		}
 		log.Fatalf("%s already has a registry.json; delete the directory to rotate all keys", *out)
 	}
 	users, err := authn.Directory()
 	check(err)
 	check(os.MkdirAll(*out, 0o700))
+	if *shared {
+		check(os.Chmod(*out, 0o755))
+	}
 	registry := map[string]any{}
 	b64 := base64.RawURLEncoding.EncodeToString
 	for _, u := range users {
